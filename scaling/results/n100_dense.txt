@@ -1,0 +1,27 @@
+verify     N=100 valid=1  masks: 3.581e-05s per board (2.793e+08 cells/s)   pairwise IsValid: 6.141e-02s per board, valid=1
+gen-forced N=100 tried 0 of 10000 removals in 0.0s
+one-pass   N=100 blanks=0 forced-now=0  5.917e-06s per pass (0.000e+00 blanks/s)
+forced     N=100 clues=10000 (100.0%) blanks=    0  sols=1  nodes=1 branch=0 dead=0  t_first=2.851e-08s t_total=5.190e-08s  nodes/s=1.927e+07 blanks/s=0.000e+00
+gen-sparse N=100 tried 0 of 10000 clues in 0.0s: removed 0, kept 0 because the check hit its 2.00s cap (budget reached)
+sparse     N=100 clues=10000 (100.0%) blanks=    0  sols=1  nodes=1 branch=0 dead=0  t_first=2.621e-08s t_total=4.950e-08s  nodes/s=2.020e+07 blanks/s=0.000e+00
+dens0.95   N=100 clues= 9500 ( 95.0%) blanks=  500  sols=1  nodes=501 branch=0 dead=0  t_first=7.503e-04s t_total=7.550e-04s  nodes/s=6.636e+05 blanks/s=6.623e+05
+dens0.95   N=100 clues= 9500 ( 95.0%) blanks=  500  sols=1  nodes=501 branch=0 dead=0  t_first=7.545e-04s t_total=7.592e-04s  nodes/s=6.599e+05 blanks/s=6.586e+05
+dens0.95   N=100 clues= 9500 ( 95.0%) blanks=  500  sols=1  nodes=501 branch=0 dead=0  t_first=7.288e-04s t_total=7.335e-04s  nodes/s=6.830e+05 blanks/s=6.816e+05
+dens0.90   N=100 clues= 9000 ( 90.0%) blanks= 1000  sols=1  nodes=1001 branch=0 dead=0  t_first=1.526e-03s t_total=1.536e-03s  nodes/s=6.518e+05 blanks/s=6.511e+05
+dens0.90   N=100 clues= 9000 ( 90.0%) blanks= 1000  sols=1  nodes=1001 branch=0 dead=0  t_first=1.525e-03s t_total=1.534e-03s  nodes/s=6.526e+05 blanks/s=6.519e+05
+dens0.90   N=100 clues= 9000 ( 90.0%) blanks= 1000  sols=1  nodes=1001 branch=0 dead=0  t_first=1.495e-03s t_total=1.505e-03s  nodes/s=6.652e+05 blanks/s=6.645e+05
+dens0.85   N=100 clues= 8500 ( 85.0%) blanks= 1500  sols=2  nodes=1505 branch=3 dead=0  t_first=2.492e-03s t_total=2.512e-03s  nodes/s=5.991e+05 blanks/s=5.972e+05
+dens0.85   N=100 clues= 8500 ( 85.0%) blanks= 1500  sols=2  nodes=1505 branch=3 dead=0  t_first=2.584e-03s t_total=2.602e-03s  nodes/s=5.784e+05 blanks/s=5.765e+05
+dens0.85   N=100 clues= 8500 ( 85.0%) blanks= 1500  sols=1  nodes=1501 branch=0 dead=0  t_first=2.355e-03s t_total=2.369e-03s  nodes/s=6.336e+05 blanks/s=6.331e+05
+dens0.80   N=100 clues= 8000 ( 80.0%) blanks= 2000  sols=2  nodes=2005 branch=4 dead=0  t_first=3.529e-03s t_total=3.554e-03s  nodes/s=5.642e+05 blanks/s=5.628e+05
+dens0.80   N=100 clues= 8000 ( 80.0%) blanks= 2000  sols=2  nodes=2005 branch=8 dead=0  t_first=3.572e-03s t_total=3.598e-03s  nodes/s=5.573e+05 blanks/s=5.559e+05
+dens0.80   N=100 clues= 8000 ( 80.0%) blanks= 2000  sols=2  nodes=2005 branch=5 dead=0  t_first=3.746e-03s t_total=3.772e-03s  nodes/s=5.315e+05 blanks/s=5.302e+05
+dens0.75   N=100 clues= 7500 ( 75.0%) blanks= 2500  sols=2  nodes=2505 branch=20 dead=0  t_first=6.012e-03s t_total=6.043e-03s  nodes/s=4.145e+05 blanks/s=4.137e+05
+dens0.75   N=100 clues= 7500 ( 75.0%) blanks= 2500  sols=2  nodes=2505 branch=13 dead=0  t_first=5.895e-03s t_total=5.926e-03s  nodes/s=4.227e+05 blanks/s=4.219e+05
+dens0.75   N=100 clues= 7500 ( 75.0%) blanks= 2500  sols=2  nodes=2507 branch=15 dead=1  t_first=6.139e-03s t_total=6.171e-03s  nodes/s=4.063e+05 blanks/s=4.051e+05
+dens0.70   N=100 clues= 7000 ( 70.0%) blanks= 3000  sols=0+CAP  nodes=26106880 branch=2071789 dead=2071740  t_first=-1.000e+00s t_total=3.000e+01s  nodes/s=8.702e+05 blanks/s=1.000e+02
+dens0.70   N=100 clues= 7000 ( 70.0%) blanks= 3000  sols=0+CAP  nodes=16715520 branch=1284636 dead=1284558  t_first=-1.000e+00s t_total=3.000e+01s  nodes/s=5.572e+05 blanks/s=1.000e+02
+dens0.70   N=100 clues= 7000 ( 70.0%) blanks= 3000  sols=0+CAP  nodes=18348288 branch=1479444 dead=1479403  t_first=-1.000e+00s t_total=3.000e+01s  nodes/s=6.116e+05 blanks/s=1.000e+02
+dens0.65   N=100 clues= 6500 ( 65.0%) blanks= 3500  sols=0+CAP  nodes=14783744 branch=2663591 dead=2663432  t_first=-1.000e+00s t_total=3.000e+01s  nodes/s=4.928e+05 blanks/s=1.167e+02
+dens0.65   N=100 clues= 6500 ( 65.0%) blanks= 3500  sols=0+CAP  nodes=15063296 branch=1770675 dead=1770595  t_first=-1.000e+00s t_total=3.000e+01s  nodes/s=5.021e+05 blanks/s=1.167e+02
+dens0.65   N=100 clues= 6500 ( 65.0%) blanks= 3500  sols=0+CAP  nodes=17755648 branch=2331724 dead=2331513  t_first=-1.000e+00s t_total=3.000e+01s  nodes/s=5.919e+05 blanks/s=1.167e+02

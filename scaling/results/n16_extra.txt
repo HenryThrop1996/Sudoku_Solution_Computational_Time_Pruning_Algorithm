@@ -1,0 +1,15 @@
+verify     N= 16 valid=1  masks: 1.016e-06s per board (2.521e+08 cells/s)   pairwise IsValid: 5.260e-05s per board, valid=1
+gen-forced N= 16 tried 0 of 256 removals in 0.0s
+one-pass   N= 16 blanks=0 forced-now=0  1.772e-07s per pass (0.000e+00 blanks/s)
+forced     N= 16 clues=  256 (100.0%) blanks=    0  sols=1  nodes=1 branch=0 dead=0  t_first=2.268e-08s t_total=4.592e-08s  nodes/s=2.178e+07 blanks/s=0.000e+00
+gen-sparse N= 16 tried 0 of 256 clues in 0.0s: removed 0, kept 0 because the check hit its 0.25s cap (budget reached)
+sparse     N= 16 clues=  256 (100.0%) blanks=    0  sols=1  nodes=1 branch=0 dead=0  t_first=2.251e-08s t_total=4.574e-08s  nodes/s=2.186e+07 blanks/s=0.000e+00
+dens0.45   N= 16 clues=  115 ( 44.9%) blanks=  141  sols=2  nodes=1394916 branch=106735 dead=106715  t_first=1.714e-01s t_total=1.714e-01s  nodes/s=8.140e+06 blanks/s=8.228e+02
+dens0.45   N= 16 clues=  115 ( 44.9%) blanks=  141  sols=2  nodes=2406882 branch=130148 dead=130124  t_first=2.718e-01s t_total=2.718e-01s  nodes/s=8.855e+06 blanks/s=5.187e+02
+dens0.45   N= 16 clues=  115 ( 44.9%) blanks=  141  sols=2  nodes=158908 branch=9184 dead=9171  t_first=1.972e-02s t_total=1.973e-02s  nodes/s=8.056e+06 blanks/s=7.148e+03
+dens0.42   N= 16 clues=  108 ( 42.2%) blanks=  148  sols=2  nodes=99418 branch=4963 dead=4937  t_first=1.249e-02s t_total=1.252e-02s  nodes/s=7.944e+06 blanks/s=1.183e+04
+dens0.42   N= 16 clues=  108 ( 42.2%) blanks=  148  sols=2  nodes=697207 branch=52663 dead=52640  t_first=8.247e-02s t_total=8.248e-02s  nodes/s=8.453e+06 blanks/s=1.794e+03
+dens0.42   N= 16 clues=  108 ( 42.2%) blanks=  148  sols=2  nodes=13641 branch=802 dead=775  t_first=1.624e-03s t_total=1.626e-03s  nodes/s=8.391e+06 blanks/s=9.104e+04
+dens0.38   N= 16 clues=   97 ( 37.9%) blanks=  159  sols=2  nodes=31570885 branch=2229812 dead=2229783  t_first=3.984e+00s t_total=3.984e+00s  nodes/s=7.924e+06 blanks/s=3.991e+01
+dens0.38   N= 16 clues=   97 ( 37.9%) blanks=  159  sols=2  nodes=405407 branch=28993 dead=28963  t_first=4.762e-02s t_total=4.762e-02s  nodes/s=8.514e+06 blanks/s=3.339e+03
+dens0.38   N= 16 clues=   97 ( 37.9%) blanks=  159  sols=2  nodes=831 branch=90 dead=47  t_first=9.574e-05s t_total=9.728e-05s  nodes/s=8.542e+06 blanks/s=1.634e+06

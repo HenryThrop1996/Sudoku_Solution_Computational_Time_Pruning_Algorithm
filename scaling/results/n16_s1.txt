@@ -1,0 +1,33 @@
+verify     N= 16 valid=1  masks: 9.855e-07s per board (2.598e+08 cells/s)   pairwise IsValid: 3.785e-05s per board, valid=1
+gen-forced N= 16 tried 256 of 256 removals in 0.0s
+one-pass   N= 16 blanks=159 forced-now=2  3.932e-07s per pass (4.044e+08 blanks/s)
+forced     N= 16 clues=   97 ( 37.9%) blanks=  159  sols=1  nodes=160 branch=0 dead=0  t_first=1.661e-05s t_total=1.806e-05s  nodes/s=8.861e+06 blanks/s=8.806e+06
+gen-sparse N= 16 tried 97 of 97 clues in 13.9s: removed 4, kept 39 because the check hit its 0.25s cap (full pass)
+sparse     N= 16 clues=   93 ( 36.3%) blanks=  163  sols=1  nodes=2207937 branch=221448 dead=221448  t_first=1.996e-01s t_total=2.222e-01s  nodes/s=9.935e+06 blanks/s=7.334e+02
+dens0.60   N= 16 clues=  154 ( 60.2%) blanks=  102  sols=2  nodes=110 branch=7 dead=0  t_first=8.963e-06s t_total=1.058e-05s  nodes/s=1.040e+07 blanks/s=9.643e+06
+dens0.60   N= 16 clues=  154 ( 60.2%) blanks=  102  sols=2  nodes=140 branch=12 dead=4  t_first=1.226e-05s t_total=1.448e-05s  nodes/s=9.668e+06 blanks/s=7.043e+06
+dens0.60   N= 16 clues=  154 ( 60.2%) blanks=  102  sols=2  nodes=107 branch=1 dead=0  t_first=7.189e-06s t_total=8.442e-06s  nodes/s=1.267e+07 blanks/s=1.208e+07
+dens0.50   N= 16 clues=  128 ( 50.0%) blanks=  128  sols=2  nodes=277 branch=25 dead=8  t_first=2.858e-05s t_total=3.049e-05s  nodes/s=9.084e+06 blanks/s=4.198e+06
+dens0.50   N= 16 clues=  128 ( 50.0%) blanks=  128  sols=2  nodes=228 branch=16 dead=4  t_first=2.323e-05s t_total=2.473e-05s  nodes/s=9.218e+06 blanks/s=5.175e+06
+dens0.50   N= 16 clues=  128 ( 50.0%) blanks=  128  sols=2  nodes=416 branch=25 dead=18  t_first=3.797e-05s t_total=3.990e-05s  nodes/s=1.043e+07 blanks/s=3.208e+06
+dens0.40   N= 16 clues=  102 ( 39.8%) blanks=  154  sols=2  nodes=136254 branch=14486 dead=14451  t_first=1.563e-02s t_total=1.601e-02s  nodes/s=8.509e+06 blanks/s=9.617e+03
+dens0.40   N= 16 clues=  102 ( 39.8%) blanks=  154  sols=2  nodes=681317 branch=67992 dead=67965  t_first=1.164e-01s t_total=1.165e-01s  nodes/s=5.849e+06 blanks/s=1.322e+03
+dens0.40   N= 16 clues=  102 ( 39.8%) blanks=  154  sols=2  nodes=2240073 branch=210604 dead=210576  t_first=2.909e-01s t_total=2.909e-01s  nodes/s=7.702e+06 blanks/s=5.295e+02
+dens0.35   N= 16 clues=   90 ( 35.2%) blanks=  166  sols=2  nodes=256550 branch=18837 dead=18792  t_first=3.794e-02s t_total=3.796e-02s  nodes/s=6.759e+06 blanks/s=4.373e+03
+dens0.35   N= 16 clues=   90 ( 35.2%) blanks=  166  sols=2  nodes=19256 branch=1558 dead=1518  t_first=2.450e-03s t_total=2.471e-03s  nodes/s=7.792e+06 blanks/s=6.717e+04
+dens0.35   N= 16 clues=   90 ( 35.2%) blanks=  166  sols=0+CAP  nodes=175330560 branch=15199282 dead=15199253  t_first=-1.000e+00s t_total=2.000e+01s  nodes/s=8.767e+06 blanks/s=8.300e+00
+dens0.30   N= 16 clues=   77 ( 30.1%) blanks=  179  sols=0+CAP  nodes=160480000 branch=13314202 dead=13314246  t_first=-1.000e+00s t_total=2.000e+01s  nodes/s=8.024e+06 blanks/s=8.950e+00
+dens0.30   N= 16 clues=   77 ( 30.1%) blanks=  179  sols=0+CAP  nodes=172623872 branch=18917822 dead=18917777  t_first=-1.000e+00s t_total=2.000e+01s  nodes/s=8.631e+06 blanks/s=8.950e+00
+dens0.30   N= 16 clues=   77 ( 30.1%) blanks=  179  sols=0+CAP  nodes=136034560 branch=9353517 dead=9353662  t_first=-1.000e+00s t_total=2.000e+01s  nodes/s=6.802e+06 blanks/s=8.950e+00
+dens0.25   N= 16 clues=   64 ( 25.0%) blanks=  192  sols=2  nodes=348 branch=118 dead=36  t_first=7.651e-05s t_total=7.974e-05s  nodes/s=4.364e+06 blanks/s=2.408e+06
+dens0.25   N= 16 clues=   64 ( 25.0%) blanks=  192  sols=2  nodes=2246527 branch=187624 dead=187539  t_first=2.802e-01s t_total=2.802e-01s  nodes/s=8.017e+06 blanks/s=6.852e+02
+dens0.25   N= 16 clues=   64 ( 25.0%) blanks=  192  sols=2  nodes=312 branch=120 dead=33  t_first=5.797e-05s t_total=6.059e-05s  nodes/s=5.149e+06 blanks/s=3.169e+06
+dens0.20   N= 16 clues=   51 ( 19.9%) blanks=  205  sols=2  nodes=247 branch=116 dead=7  t_first=5.260e-05s t_total=5.633e-05s  nodes/s=4.385e+06 blanks/s=3.639e+06
+dens0.20   N= 16 clues=   51 ( 19.9%) blanks=  205  sols=2  nodes=2747095 branch=752040 dead=906593  t_first=3.764e-01s t_total=3.765e-01s  nodes/s=7.297e+06 blanks/s=5.446e+02
+dens0.20   N= 16 clues=   51 ( 19.9%) blanks=  205  sols=2  nodes=497 branch=139 dead=31  t_first=8.418e-05s t_total=8.672e-05s  nodes/s=5.731e+06 blanks/s=2.364e+06
+dens0.10   N= 16 clues=   26 ( 10.2%) blanks=  230  sols=2  nodes=758 branch=261 dead=156  t_first=2.010e-04s t_total=2.033e-04s  nodes/s=3.728e+06 blanks/s=1.131e+06
+dens0.10   N= 16 clues=   26 ( 10.2%) blanks=  230  sols=2  nodes=1287 branch=210 dead=70  t_first=2.074e-04s t_total=2.098e-04s  nodes/s=6.133e+06 blanks/s=1.096e+06
+dens0.10   N= 16 clues=   26 ( 10.2%) blanks=  230  sols=2  nodes=634 branch=177 dead=33  t_first=1.180e-04s t_total=1.204e-04s  nodes/s=5.264e+06 blanks/s=1.910e+06
+dens0.00   N= 16 clues=    0 (  0.0%) blanks=  256  sols=2  nodes=319 branch=182 dead=9  t_first=8.134e-05s t_total=8.720e-05s  nodes/s=3.658e+06 blanks/s=2.936e+06
+dens0.00   N= 16 clues=    0 (  0.0%) blanks=  256  sols=2  nodes=319 branch=182 dead=9  t_first=8.133e-05s t_total=8.715e-05s  nodes/s=3.660e+06 blanks/s=2.938e+06
+dens0.00   N= 16 clues=    0 (  0.0%) blanks=  256  sols=2  nodes=319 branch=182 dead=9  t_first=8.163e-05s t_total=8.753e-05s  nodes/s=3.644e+06 blanks/s=2.925e+06

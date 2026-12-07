@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sudoku uniqueness lab</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink2: #52514e; --muted: #898781;
+  --hair: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,.10);
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a;
+  --good: #0ca30c; --warn: #fab219; --crit: #d03b3b;
+  --forced-bg: rgba(42,120,214,.16); --guess-bg: rgba(235,104,52,.24); --clue-bg: rgba(11,11,11,.07);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink2: #c3c2b7;
+    --hair: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,.10);
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70;
+    --forced-bg: rgba(57,135,229,.26); --guess-bg: rgba(217,89,38,.34); --clue-bg: rgba(255,255,255,.09);
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { padding: 20px 24px 8px; max-width: 1280px; margin: 0 auto; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 16px; margin: 0 0 10px; }
+h3 { font-size: 14px; margin: 14px 0 6px; }
+p { margin: 0 0 8px; }
+.sub { color: var(--ink2); max-width: 75ch; }
+main { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(320px, 1fr); gap: 16px; padding: 12px 24px 40px; max-width: 1280px; margin: 0 auto; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; min-width: 0; }
+.full { grid-column: 1 / -1; }
+.row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 10px; }
+label { color: var(--ink2); font-size: 13px; }
+select, button, input[type=range] { font: inherit; }
+select, button { background: var(--surface); color: var(--ink); border: 1px solid var(--axis); border-radius: 6px; padding: 5px 10px; }
+button { cursor: pointer; }
+button.primary { background: var(--s1); border-color: var(--s1); color: #fff; }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--s1); outline-offset: 1px; }
+.muted { color: var(--muted); font-size: 13px; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+/* grid */
+#gridwrap { overflow: auto; padding: 2px; }
+#grid { display: grid; width: max-content; border: 2px solid var(--ink); }
+#grid input { width: var(--cs); height: var(--cs); border: 0; border-right: 1px solid var(--axis); border-bottom: 1px solid var(--axis);
+  text-align: center; font: 600 calc(var(--cs) * .46) system-ui, sans-serif; color: var(--ink); background: var(--surface); padding: 0; border-radius: 0; }
+#grid input.br { border-right: 2px solid var(--ink); }
+#grid input.bb { border-bottom: 2px solid var(--ink); }
+#grid input.clue { background: var(--clue-bg); font-weight: 800; }
+#grid input.forced { background: var(--forced-bg); font-weight: 500; }
+#grid input.guess { background: var(--guess-bg); font-weight: 500; font-style: italic; text-decoration: underline dotted; }
+#grid input.dead { box-shadow: inset 0 0 0 2px var(--crit); }
+#grid input.diff { box-shadow: inset 0 0 0 2px var(--crit); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink2); margin-top: 10px; }
+.sw { display: inline-block; width: 14px; height: 14px; border: 1px solid var(--axis); vertical-align: -2px; margin-right: 5px; }
+.sw.clue { background: var(--clue-bg); } .sw.forced { background: var(--forced-bg); } .sw.guess { background: var(--guess-bg); }
+.sw.dead { box-shadow: inset 0 0 0 2px var(--crit); }
+/* findings */
+.finding { border-left: 3px solid var(--axis); padding: 6px 10px; margin: 0 0 8px; background: var(--page); border-radius: 0 6px 6px 0; }
+.finding.block { border-left-color: var(--crit); }
+.finding.ok { border-left-color: var(--good); }
+.finding .name { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; font-weight: 600; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.tile { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; background: var(--page); }
+.tile .k { font-size: 12px; color: var(--ink2); }
+.tile .v { font-size: 20px; font-weight: 650; margin-top: 2px; }
+.tile .n { font-size: 12px; color: var(--muted); margin-top: 2px; }
+table { border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 3px 14px 3px 0; border-bottom: 1px solid var(--hair); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+/* chart */
+.viz { position: relative; max-width: 880px; }
+.viz .halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.viz svg { width: 100%; height: auto; display: block; }
+.viz text { font: 12px system-ui, sans-serif; fill: var(--ink2); }
+.viz .tick { fill: var(--muted); font-variant-numeric: tabular-nums; }
+.viz .gridl { stroke: var(--hair); stroke-width: 1; }
+.viz .axisl { stroke: var(--axis); stroke-width: 1; }
+.viz .ln { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.viz .dot { stroke: var(--surface); stroke-width: 2; }
+.viz .cross { stroke: var(--axis); stroke-width: 1; }
+.chartlegend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; color: var(--ink2); margin: 0 0 6px; }
+.key { display: inline-block; width: 18px; height: 0; border-top: 2px solid; vertical-align: 4px; margin-right: 6px; }
+#tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; padding: 8px 10px; font-size: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.12); display: none; min-width: 190px; z-index: 2; }
+#tip .t { font-weight: 650; margin-bottom: 4px; }
+#tip .r { display: flex; justify-content: space-between; gap: 14px; color: var(--ink2); }
+#tip .r b { color: var(--ink); font-variant-numeric: tabular-nums; }
+details { margin-top: 8px; } summary { cursor: pointer; color: var(--ink2); font-size: 13px; }
+textarea { width: 100%; height: 110px; font: 12px ui-monospace, Menlo, Consolas, monospace; background: var(--page); color: var(--ink); border: 1px solid var(--axis); border-radius: 6px; }
+.status { font-weight: 650; }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--axis); font-size: 12px; color: var(--ink2); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Sudoku uniqueness lab</h1>
+  <p class="sub">Enter or generate a puzzle, see which machine-checked Lean theorems already settle it, then watch a solver decide whether the solution is unique and how much work that took. Symbols are shown as 1…N; the Lean files number them 0…N−1.</p>
+</header>
+<main>
+  <section class="card" aria-label="Puzzle">
+    <h2>Puzzle</h2>
+    <div class="row">
+      <label for="size">Grid</label>
+      <select id="size"></select>
+      <label for="preset">Project preset</label>
+      <select id="preset"></select>
+    </div>
+    <div class="row">
+      <label for="density">Clue density <span id="densityv" class="mono">40%</span></label>
+      <input type="range" id="density" min="0" max="100" step="1" value="40">
+      <button id="genRandom" title="Keep a random share of a solved grid">Generate at this density</button>
+      <button id="genForced" title="Delete clues for as long as forced singles alone still solve it">Generate deduction-forced</button>
+      <button id="clear">Clear</button>
+    </div>
+    <div id="gridwrap"><div id="grid" role="grid" aria-label="Sudoku grid"></div></div>
+    <div class="legend">
+      <span><span class="sw clue"></span>clue</span>
+      <span><span class="sw forced"></span>forced single</span>
+      <span><span class="sw guess"></span><i>guess</i> (case split)</span>
+      <span><span class="sw dead"></span>contradiction, or cell that differs between solutions</span>
+    </div>
+    <p class="muted" id="cluecount" style="margin-top:8px"></p>
+  </section>
+
+  <section class="card" aria-label="Lean guardrails and solver">
+    <h2>1. Before searching: what the Lean theorems already say</h2>
+    <div id="guard"></div>
+    <h2 style="margin-top:16px">2. Search</h2>
+    <div class="row">
+      <label for="limit">Stop after</label>
+      <select id="limit">
+        <option value="2">2 solutions (uniqueness test)</option>
+        <option value="50">50 solutions (count them)</option>
+      </select>
+      <label for="cap">Time cap</label>
+      <select id="cap"><option value="2">2 s</option><option value="10" selected>10 s</option><option value="60">60 s</option></select>
+    </div>
+    <div class="row">
+      <button id="run" class="primary">Solve and test uniqueness</button>
+      <button id="animate">Animate step by step</button>
+      <button id="pause" disabled>Pause</button>
+      <button id="stepb" disabled>Step</button>
+      <button id="stop" disabled>Stop</button>
+      <label for="speed">Speed <span id="speedv" class="mono">30/s</span></label>
+      <input type="range" id="speed" min="0" max="400" value="150" style="width:110px">
+    </div>
+    <p id="status" class="status" role="status">No search run yet.</p>
+    <div id="solnav" class="row" style="display:none">
+      <button id="prevsol">◀</button><span id="solidx" class="mono"></span><button id="nextsol">▶</button>
+      <span class="muted">Outlined cells differ from solution 1.</span>
+    </div>
+    <h3>UniqueCert breakdown of this search</h3>
+    <p class="muted">The search trace is exactly the kind of tree <span class="mono">SudokuCert9.lean</span> checks: forced deductions, case splits, contradictions.</p>
+    <table id="cert"><tbody></tbody></table>
+    <div id="exportwrap" style="display:none">
+      <details><summary>Export this trace as a Lean <span class="mono">UniqueCert</span> term (9×9, unique puzzles)</summary>
+        <p class="muted">Replace the three definitions of the same names in <span class="mono">SudokuCert9.lean</span> and recompile: Lean then certifies this puzzle. The trace is unpruned, so it is larger than the shipped certificate.</p>
+        <textarea id="exportbox" readonly aria-label="Lean certificate"></textarea>
+      </details>
+    </div>
+  </section>
+
+  <section class="card full" aria-label="Scaling dashboard">
+    <h2>3. Limits of speed: where this run sits</h2>
+    <div class="tiles" id="tiles"></div>
+    <h3 style="margin-top:18px">Time against grid side, measured benchmarks (log–log)</h3>
+    <p class="muted">Curves: the C baseline solver on one machine (<span class="mono">scaling/bench.c</span>). Marker: this run, timed in your browser, so compare its shape, not its constant.</p>
+    <div class="chartlegend" id="chartlegend"></div>
+    <div class="viz" id="viz"><div id="tip"></div></div>
+    <details><summary>Chart data as a table</summary><table id="charttable"></table></details>
+  </section>
+</main>
+
+<script>
+'use strict';
+/* ====================================================================== core: geometry */
+function makeGeom(m, n) {
+  const N = m * n, NC = N * N;
+  const rowOf = new Int32Array(NC), colOf = new Int32Array(NC), boxOf = new Int32Array(NC);
+  for (let i = 0; i < NC; i++) {
+    const r = Math.floor(i / N), c = i % N;
+    rowOf[i] = r; colOf[i] = c; boxOf[i] = Math.floor(r / m) * m + Math.floor(c / n);
+  }
+  return { m, n, N, NC, rowOf, colOf, boxOf, FULL: (N >= 31 ? -1 : (1 << N) - 1) };
+}
+function popcount(x) { x = x - ((x >>> 1) & 0x55555555); x = (x & 0x33333333) + ((x >>> 2) & 0x33333333); return (((x + (x >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24; }
+function lowBit(x) { return 31 - Math.clz32(x & -x); }
+
+/* ====================================================================== core: Lean guardrails
+   Instant structural checks.  Each one is the hypothesis of a theorem proved in SudokuGeneral.lean;
+   when it holds, the puzzle cannot have exactly one valid completion. */
+function guardrails(g, clues) {
+  const { m, n, N, NC } = g, out = [];
+  const used = new Array(N + 1).fill(false); let count = 0;
+  const rowHas = new Array(N).fill(false), colHas = new Array(N).fill(false);
+  for (let i = 0; i < NC; i++) if (clues[i]) { used[clues[i]] = true; count++; rowHas[g.rowOf[i]] = true; colHas[g.colOf[i]] = true; }
+  // plain consistency (not a Lean theorem): two equal clues in one row, column or box
+  const seen = new Set(); let clash = null;
+  for (let i = 0; i < NC && !clash; i++) if (clues[i]) {
+    for (const key of ['r' + g.rowOf[i], 'c' + g.colOf[i], 'b' + g.boxOf[i]]) {
+      const k = key + ':' + clues[i]; if (seen.has(k)) { clash = { cell: i, v: clues[i] }; break; } seen.add(k);
+    }
+  }
+  if (clash) out.push({ kind: 'clash', block: true, name: 'clue conflict', file: '',
+    text: 'Symbol ' + clash.v + ' appears twice in one row, column or box (see row ' + (g.rowOf[clash.cell] + 1) + ', column ' + (g.colOf[clash.cell] + 1) + '). No valid completion exists.' });
+  const unusedSyms = []; for (let v = 1; v <= N; v++) if (!used[v]) unusedSyms.push(v);
+  if (unusedSyms.length >= 2) {
+    out.push({ kind: 'unused', block: true, name: 'no_unique_of_two_unused', file: 'SudokuGeneral.lean',
+      text: 'Symbols ' + unusedSyms[0] + ' and ' + unusedSyms[1] + ' appear in no clue' + (unusedSyms.length > 2 ? ' (' + unusedSyms.length + ' symbols are unused in all)' : '') +
+        '. Exchanging them throughout any solution gives a second solution.' });
+    if (count + 2 <= N) out.push({ kind: 'bound', block: true, name: 'no_unique_of_clue_bound', file: 'SudokuGeneral.lean',
+      text: 'There are ' + count + ' clues and ' + count + ' + 2 ≤ ' + N + ', so two symbols must be unused.' });
+  }
+  // two clue-free rows in one band (a clue-free band is the special case of all its rows)
+  if (m >= 2) {
+    for (let k = 0; k < n; k++) {
+      const empties = []; for (let r = k * m; r < (k + 1) * m; r++) if (!rowHas[r]) empties.push(r);
+      if (empties.length === m) { out.push({ kind: 'band', block: true, name: 'empty_band_not_unique', file: 'SudokuGeneral.lean',
+        text: 'Band ' + (k + 1) + ' (rows ' + (k * m + 1) + '–' + ((k + 1) * m) + ') has no clue. Exchanging two of its rows in any solution gives a second solution.' }); break; }
+      if (empties.length >= 2) { out.push({ kind: 'rows', block: true, name: 'empty_row_pair_not_unique', file: 'SudokuGeneral.lean',
+        text: 'Rows ' + (empties[0] + 1) + ' and ' + (empties[1] + 1) + ' lie in one band and have no clue. Exchanging them in any solution gives a second solution.' }); break; }
+    }
+  }
+  if (n >= 2) {
+    for (let k = 0; k < m; k++) {
+      const empties = []; for (let c = k * n; c < (k + 1) * n; c++) if (!colHas[c]) empties.push(c);
+      if (empties.length === n) { out.push({ kind: 'stack', block: true, name: 'empty_stack_not_unique', file: 'SudokuGeneral.lean',
+        text: 'Stack ' + (k + 1) + ' (columns ' + (k * n + 1) + '–' + ((k + 1) * n) + ') has no clue. Exchanging two of its columns in any solution gives a second solution.' }); break; }
+      if (empties.length >= 2) { out.push({ kind: 'cols', block: true, name: 'empty_col_pair_not_unique', file: 'SudokuGeneral.lean',
+        text: 'Columns ' + (empties[0] + 1) + ' and ' + (empties[1] + 1) + ' lie in one stack and have no clue. Exchanging them in any solution gives a second solution.' }); break; }
+    }
+  }
+  if (m === 1 || n === 1) out.push({ kind: 'note', block: false, name: m === 1 ? 'empty_band_claim_iff' : 'empty_stack_claim_iff', file: 'SudokuGeneral.lean',
+    text: (m === 1 ? 'Boxes are one row high, so a band is a single row and the empty-band theorem does not apply: a single missing row of a Latin square is forced.'
+                   : 'Boxes are one column wide, so a stack is a single column and the empty-stack theorem does not apply.') });
+  return { findings: out, count, blocked: out.some(f => f.block) };
+}
+
+/* ====================================================================== core: the solver
+   Most-constrained-cell backtracking with forced singles, the same search as scaling/bench.c:
+   every call scans the grid, takes the blank with the fewest candidates (the first with exactly one
+   wins), and tries its candidates in increasing order.  It is written as an explicit state machine so
+   that it can be single-stepped for the animation. */
+const EV_FORCED = 1, EV_GUESS = 2, EV_UNDO = 3, EV_CONTRA = 4, EV_SOLUTION = 5, EV_DONE = 6;
+class Search {
+  constructor(g, clues, limit, record) {
+    this.g = g; this.limit = limit;
+    const { N, NC } = g;
+    this.val = new Int32Array(NC); this.rowM = new Int32Array(N); this.colM = new Int32Array(N); this.boxM = new Int32Array(N);
+    this.kind = new Uint8Array(NC);                       // 0 clue or blank, 1 forced, 2 guess
+    this.stCell = new Int32Array(NC + 1); this.stRest = new Int32Array(NC + 1); this.stType = new Uint8Array(NC + 1); this.sp = 0;
+    this.blanks = 0; this.ok = true;
+    for (let i = 0; i < NC; i++) {
+      const v = clues[i];
+      if (v) { const b = 1 << (v - 1);
+        if ((this.rowM[g.rowOf[i]] | this.colM[g.colOf[i]] | this.boxM[g.boxOf[i]]) & b) this.ok = false;
+        this.place(i, v);
+      } else this.blanks++;
+    }
+    this.nodes = 0; this.forced = 0; this.splits = 0; this.alts = 0; this.contras = 0; this.undos = 0; this.maxDepth = 0;
+    this.solutions = []; this.kinds = [];
+    this.mode = this.ok ? 0 : 2;                           // 0 descend, 1 backtrack, 2 done
+    this.exhausted = !this.ok;
+    this.ev = 0; this.evCell = -1; this.evVal = 0;
+    this.rec = record ? [] : null;                         // flat trace, for the Lean certificate
+  }
+  place(i, v) { const g = this.g, b = 1 << (v - 1); this.val[i] = v; this.rowM[g.rowOf[i]] |= b; this.colM[g.colOf[i]] |= b; this.boxM[g.boxOf[i]] |= b; }
+  unplace(i) { const g = this.g, b = 1 << (this.val[i] - 1); this.val[i] = 0; this.kind[i] = 0; this.rowM[g.rowOf[i]] ^= b; this.colM[g.colOf[i]] ^= b; this.boxM[g.boxOf[i]] ^= b; }
+  step() {
+    const g = this.g;
+    if (this.mode === 0) {
+      this.nodes++;
+      let best = -1, bestN = 99, bestC = 0;
+      const val = this.val, NC = g.NC, FULL = g.FULL;
+      for (let i = 0; i < NC; i++) if (val[i] === 0) {
+        const c = FULL & ~(this.rowM[g.rowOf[i]] | this.colM[g.colOf[i]] | this.boxM[g.boxOf[i]]);
+        if (c === 0) { this.contras++; this.mode = 1; this.ev = EV_CONTRA; this.evCell = i; if (this.rec) this.rec.push(4, i, 0); return; }
+        const k = popcount(c);
+        if (k < bestN) { bestN = k; best = i; bestC = c; if (k === 1) break; }
+      }
+      if (best < 0) {
+        this.solutions.push(Int32Array.from(val)); this.kinds.push(Uint8Array.from(this.kind));
+        if (this.rec) this.rec.push(5, 0, 0);
+        this.ev = EV_SOLUTION; this.evCell = -1;
+        if (this.solutions.length >= this.limit) this.mode = 2; else this.mode = 1;
+        return;
+      }
+      const v = lowBit(bestC) + 1;
+      if (bestN === 1) {
+        this.forced++; this.stType[this.sp] = 1; this.stRest[this.sp] = 0; this.ev = EV_FORCED; this.kind[best] = 1;
+        if (this.rec) this.rec.push(1, best, v - 1);
+      } else {
+        this.splits++; this.alts++; this.stType[this.sp] = 2; this.stRest[this.sp] = bestC & (bestC - 1); this.ev = EV_GUESS; this.kind[best] = 2;
+        if (this.rec) this.rec.push(2, best, 0, 3, v - 1, 0);
+      }
+      this.stCell[this.sp++] = best; if (this.sp > this.maxDepth) this.maxDepth = this.sp;
+      this.place(best, v); this.evCell = best; this.evVal = v;
+      return;
+    }
+    if (this.mode === 1) {
+      if (this.sp === 0) { this.mode = 2; this.exhausted = true; this.ev = EV_DONE; return; }
+      const top = this.sp - 1, cell = this.stCell[top];
+      this.unplace(cell);
+      if (this.stType[top] === 2 && this.stRest[top] !== 0) {
+        const rest = this.stRest[top], v = lowBit(rest) + 1;
+        this.stRest[top] = rest & (rest - 1); this.alts++;
+        this.place(cell, v); this.kind[cell] = 2; this.mode = 0;
+        if (this.rec) this.rec.push(3, v - 1, 0);
+        this.ev = EV_GUESS; this.evCell = cell; this.evVal = v; return;
+      }
+      if (this.stType[top] === 2 && this.rec) this.rec.push(6, 0, 0);
+      this.sp--; this.undos++; this.ev = EV_UNDO; this.evCell = cell; return;
+    }
+    this.ev = EV_DONE;
+  }
+  get done() { return this.mode === 2; }
+  /* run until done or until `ms` milliseconds have passed; returns true when done */
+  run(ms) {
+    const t0 = performance.now(); let k = 0;
+    while (this.mode !== 2) { this.step(); if ((++k & 2047) === 0 && performance.now() - t0 > ms) return false; }
+    return true;
+  }
+  /* constructors of the UniqueCert tree this trace corresponds to */
+  certCounts() {
+    return { forced: this.forced, splits: this.splits, alts: this.alts, contras: this.contras, solved: this.solutions.length,
+             total: this.forced + this.splits + this.alts + this.contras + this.splits + this.solutions.length };
+  }
+}
+/* The trace as a Lean term of type UniqueCert (cells 0…80, symbols 0…8).  Only meaningful for a 9×9
+   puzzle whose search was exhausted with exactly one solution. */
+function leanCert(rec) {
+  let p = 0; const out = [];
+  // iterative pre-order printer: 'T' = print one tree, 'A' = print a chain of alternatives, other strings are literal
+  const todo = ['T'];
+  while (todo.length) {
+    const what = todo.pop();
+    if (what !== 'T' && what !== 'A') { out.push(what); continue; }
+    const t = rec[p], a = rec[p + 1], b = rec[p + 2]; p += 3;
+    if (what === 'T') {
+      if (t === 1) { out.push('(.forced ' + a + ' ' + b + ' '); todo.push(')', 'T'); }
+      else if (t === 4) out.push('(.contradiction ' + a + ')');
+      else if (t === 5) out.push('.solved');
+      else if (t === 2) { out.push('(.caseSplit ' + a + ' '); todo.push(')', 'A'); }
+      else throw new Error('bad trace at ' + (p - 3));
+    } else {
+      if (t === 3) { out.push('(.alt ' + a + ' '); todo.push(')', 'A', ' ', 'T'); }
+      else if (t === 6) out.push('.noMoreAlts');
+      else throw new Error('bad alternatives at ' + (p - 3));
+    }
+  }
+  if (p !== rec.length) throw new Error('trace not consumed');
+  return out.join('');
+}
+
+/* ====================================================================== core: puzzle generation */
+function makeRng(seed) { let s = (seed >>> 0) || 0x9e3779b9; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+function shuffle(a, rnd) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+/* a solved grid: the cyclic pattern, scrambled by a random symmetry (rows in bands, bands, columns in
+   stacks, stacks, and a relabelling of the symbols) */
+function makeSolved(g, rnd) {
+  const { m, n, N } = g, rp = [], cp = [];
+  for (const k of shuffle([...Array(n).keys()], rnd)) for (const i of shuffle([...Array(m).keys()], rnd)) rp.push(k * m + i);
+  for (const k of shuffle([...Array(m).keys()], rnd)) for (const i of shuffle([...Array(n).keys()], rnd)) cp.push(k * n + i);
+  const lab = shuffle([...Array(N).keys()], rnd), sol = new Int32Array(g.NC);
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { const R = rp[r], C = cp[c]; sol[r * N + c] = lab[(n * (R % m) + Math.floor(R / m) + C) % N] + 1; }
+  return sol;
+}
+function byDensity(g, sol, f, rnd) {
+  const order = shuffle([...Array(g.NC).keys()], rnd), clues = new Int32Array(g.NC), k = Math.round(f * g.NC);
+  for (let i = 0; i < k; i++) clues[order[i]] = sol[order[i]];
+  return clues;
+}
+/* solvable by forced singles alone? */
+function forcedOnly(g, clues) { const s = new Search(g, clues, 1, false); while (!s.done) { s.step(); if (s.splits || s.contras) return false; } return s.solutions.length === 1; }
+function deductionForced(g, sol, rnd) {
+  const clues = Int32Array.from(sol);
+  for (const i of shuffle([...Array(g.NC).keys()], rnd)) { const v = clues[i]; clues[i] = 0; if (!forcedOnly(g, clues)) clues[i] = v; }
+  return clues;
+}
+
+/* ====================================================================== project presets (symbols 1…N) */
+function fromTriples(N, t) { const a = new Int32Array(N * N); for (const [r, c, v] of t) a[r * N + c] = v + 1; return a; }
+function fromString(s) { return Int32Array.from([...s].map(ch => ch === '.' ? 0 : parseInt(ch, 36))); }
+const T11 = [[0,0,0],[0,3,3],[0,4,4],[1,2,5],[1,4,1],[2,1,2],[2,5,0],[3,0,4],[4,1,3],[4,3,5],[5,1,0]];
+const PRESETS = [
+  { id: 'p11', m: 2, n: 3, limit: 50, label: '6×6 11-clue trap (3 completions)', clues: fromTriples(6, T11),
+    note: 'SudokuSample.lean: sample_not_unique, sample_forced. 16 of the 25 blanks are forced; 9 are not.' },
+  { id: 'p12', m: 2, n: 3, limit: 50, label: '6×6 12-clue trap (2 completions)', clues: fromTriples(6, T11.concat([[3,3,1]])),
+    note: 'SudokuSample12.lean: sample_two_solutions. The new clue misses the rectangle r5c3, r5c6, r6c3, r6c6.' },
+  { id: 'p13', m: 2, n: 3, limit: 2, label: '6×6 13-clue repaired puzzle (unique)', clues: fromTriples(6, T11.concat([[3,3,1],[4,2,4]])),
+    note: 'SudokuSample12.lean: repaired_unique. One clue on the rectangle makes the solution unique.' },
+  { id: 'p8', m: 2, n: 3, limit: 2, label: '6×6 minimal 8-clue puzzle (unique)', clues: fromString('1.......613....5.4..........2.5.....'),
+    note: 'From the search over all 49 symmetry classes: no 7-clue puzzle exists, and this is the hardest of the 2,619 8-clue puzzles found on the class representatives.' },
+  { id: 'p9', m: 3, n: 3, limit: 2, label: '9×9 hard 21-clue puzzle (unique)', clues: fromString('8..........36......7..9.2...5...7.......457.....1...3...1....68..85...1..9....4..'),
+    note: 'SudokuCert9.lean: hard9x9_unique, certified by a 2,932-step certificate.' },
+];
+const SIZES = [[2,2],[2,3],[3,3],[3,4],[4,4],[1,19],[5,5]];
+
+/* ====================================================================== measured benchmarks (seconds)
+   From scaling/results (C baseline, one machine).  `cap` marks runs stopped at the time cap. */
+const BENCH = [
+  { N: 4,   verify: 1.49e-7, forced: 2.14e-7, sparse: 2.1e-7,  cap: false, what: 'all 140 minimum 4-clue puzzles: 13 calls each' },
+  { N: 6,   verify: 2.27e-7, forced: 8.2e-7,  sparse: 1.17e-5, cap: false, what: 'hardest minimum 8-clue puzzle: 482 calls' },
+  { N: 9,   verify: 3.86e-7, forced: 3.1e-6,  sparse: 1.92e-3, cap: false, what: 'the 21-clue puzzle: 24,881 calls' },
+  { N: 16,  verify: 9.86e-7, forced: 1.81e-5, sparse: 20,      cap: true,  what: 'random 25–40% clues: stopped at 20 s, no solution found' },
+  { N: 100, verify: 3.51e-5, forced: 1.54e-2, sparse: 30,      cap: true,  what: 'random clues at 70% or fewer: stopped at 30 s, no solution found' },
+];
+const SERIES = [
+  { key: 'verify', label: 'Verify a completed board', color: 'var(--s1)' },
+  { key: 'forced', label: 'Solve a deduction-forced puzzle', color: 'var(--s3)' },
+  { key: 'sparse', label: 'Hardest sparse puzzle tried', color: 'var(--s2)' },
+];
+function fmtTime(s) {
+  if (s == null || !isFinite(s)) return '–';
+  if (s < 1e-6) return (s * 1e9).toFixed(0) + ' ns';
+  if (s < 1e-3) return (s * 1e6).toPrecision(3) + ' µs';
+  if (s < 1) return (s * 1e3).toPrecision(3) + ' ms';
+  return s.toPrecision(3) + ' s';
+}
+function fmtInt(x) { return Math.round(x).toLocaleString('en-US'); }
+function pow10(x) { const e = Math.floor(x), mant = Math.pow(10, x - e); return mant.toFixed(1) + ' × 10^' + e; }
+
+if (typeof module !== 'undefined') module.exports = { makeGeom, guardrails, Search, leanCert, makeSolved, byDensity, deductionForced, forcedOnly, makeRng, PRESETS, SIZES, BENCH, fmtTime };
+
+/* ====================================================================== user interface */
+if (typeof document !== 'undefined') (function () {
+  const $ = id => document.getElementById(id);
+  let g = makeGeom(3, 3), clues = new Int32Array(g.NC), cells = [], rnd = makeRng(Date.now());
+  let last = null, anim = null, solShown = 0, marker = null, presetNote = '';
+
+  // ---------- selectors
+  for (const [m, n] of SIZES) {
+    const o = document.createElement('option'); o.value = m + 'x' + n;
+    o.textContent = (m * n) + '×' + (m * n) + ' (boxes ' + m + '×' + n + (m === 1 ? ', a Latin square' : '') + ')';
+    $('size').appendChild(o);
+  }
+  { const o = document.createElement('option'); o.value = ''; o.textContent = '— choose —'; $('preset').appendChild(o); }
+  for (const p of PRESETS) { const o = document.createElement('option'); o.value = p.id; o.textContent = p.label; $('preset').appendChild(o); }
+
+  function setGeom(m, n) {
+    g = makeGeom(m, n); clues = new Int32Array(g.NC); $('size').value = m + 'x' + n; buildGrid();
+  }
+  function buildGrid() {
+    const el = $('grid'); el.textContent = ''; cells = [];
+    const cs = g.N <= 9 ? 44 : g.N <= 12 ? 36 : g.N <= 16 ? 30 : g.N <= 19 ? 27 : 24;
+    el.style.setProperty('--cs', cs + 'px'); el.style.gridTemplateColumns = 'repeat(' + g.N + ', var(--cs))';
+    for (let i = 0; i < g.NC; i++) {
+      const inp = document.createElement('input'); inp.type = 'text'; inp.inputMode = 'numeric'; inp.maxLength = g.N > 9 ? 2 : 1; inp.autocomplete = 'off';
+      inp.setAttribute('aria-label', 'row ' + (g.rowOf[i] + 1) + ' column ' + (g.colOf[i] + 1));
+      if ((g.colOf[i] + 1) % g.n === 0 && g.colOf[i] + 1 < g.N) inp.classList.add('br');
+      if ((g.rowOf[i] + 1) % g.m === 0 && g.rowOf[i] + 1 < g.N) inp.classList.add('bb');
+      inp.addEventListener('input', () => onEdit(i));
+      inp.addEventListener('keydown', e => onKey(e, i));
+      el.appendChild(inp); cells.push(inp);
+    }
+    paintClues(); refresh();
+  }
+  function onKey(e, i) {
+    const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -g.N, ArrowDown: g.N }[e.key];
+    if (d === undefined) return;
+    const j = i + d; if (j >= 0 && j < g.NC) { cells[j].focus(); cells[j].select(); e.preventDefault(); }
+  }
+  function onEdit(i) {
+    stopAnim();
+    const v = parseInt(cells[i].value, 10);
+    clues[i] = (v >= 1 && v <= g.N) ? v : 0;
+    $('preset').value = ''; presetNote = '';
+    paintClues(); refresh();
+  }
+  function paintClues() {
+    for (let i = 0; i < g.NC; i++) {
+      const c = cells[i]; c.classList.remove('forced', 'guess', 'dead', 'diff');
+      c.value = clues[i] ? String(clues[i]) : ''; c.classList.toggle('clue', clues[i] !== 0);
+    }
+  }
+  function refresh() {
+    last = null; marker = null; solShown = 0;
+    const gr = guardrails(g, clues);
+    $('cluecount').textContent = gr.count + ' clues, ' + (g.NC - gr.count) + ' blanks, ' + (100 * gr.count / g.NC).toFixed(0) + '% filled.' + (presetNote ? '  ' + presetNote : '');
+    const box = $('guard'); box.textContent = '';
+    const add = (cls, name, file, text) => {
+      const d = document.createElement('div'); d.className = 'finding ' + cls;
+      const n1 = document.createElement('span'); n1.className = 'name'; n1.textContent = name; d.appendChild(n1);
+      if (file) { const f = document.createElement('span'); f.className = 'muted'; f.textContent = '  ' + file; d.appendChild(f); }
+      const t = document.createElement('div'); t.textContent = text; d.appendChild(t); box.appendChild(d);
+    };
+    for (const f of gr.findings) add(f.block ? 'block' : '', (f.block ? '✗ ' : 'ℹ ') + f.name, f.file, f.text);
+    if (gr.blocked) add('block', 'Verdict', '', gr.findings.some(f => f.kind === 'clash')
+      ? 'The clues contradict each other.'
+      : 'This puzzle cannot have a unique solution: if it has one valid completion, the theorem above constructs another. No search is needed.');
+    else add('ok', '✓ No structural obstruction', '', 'None of the symmetry theorems applies. Uniqueness has to be settled by deduction and, where deduction runs out, by search.');
+    $('status').textContent = 'No search run yet.'; $('solnav').style.display = 'none'; $('exportwrap').style.display = 'none';
+    renderCert(null); renderTiles(null); renderChart();
+  }
+
+  // ---------- generation and presets
+  $('size').addEventListener('change', () => { stopAnim(); const [m, n] = $('size').value.split('x').map(Number); $('preset').value = ''; presetNote = ''; setGeom(m, n); });
+  $('preset').addEventListener('change', () => {
+    stopAnim(); const p = PRESETS.find(q => q.id === $('preset').value); if (!p) return;
+    g = makeGeom(p.m, p.n); $('size').value = p.m + 'x' + p.n; clues = Int32Array.from(p.clues); $('limit').value = String(p.limit); presetNote = p.note; buildGrid();
+  });
+  $('density').addEventListener('input', () => { $('densityv').textContent = $('density').value + '%'; });
+  $('genRandom').addEventListener('click', () => { stopAnim(); $('preset').value = ''; presetNote = 'Random ' + $('density').value + '% of a solved grid.';
+    clues = byDensity(g, makeSolved(g, rnd), $('density').value / 100, rnd); paintClues(); refresh(); });
+  $('genForced').addEventListener('click', () => { stopAnim(); $('preset').value = ''; presetNote = 'Deduction-forced: forced singles alone solve it.';
+    clues = deductionForced(g, makeSolved(g, rnd), rnd); paintClues(); refresh(); });
+  $('clear').addEventListener('click', () => { stopAnim(); $('preset').value = ''; presetNote = ''; clues = new Int32Array(g.NC); paintClues(); refresh(); });
+
+  // ---------- running
+  function setBusy(b, animating) {
+    for (const id of ['run', 'animate', 'genRandom', 'genForced', 'clear']) $(id).disabled = b;
+    $('stop').disabled = !b; $('pause').disabled = !animating; $('stepb').disabled = !animating;
+  }
+  async function runInstant() {
+    stopAnim(); paintClues();
+    const limit = +$('limit').value, capS = +$('cap').value;
+    const s = new Search(g, clues, limit, g.N === 9);
+    setBusy(true, false); anim = { search: s, stopped: false, instant: true };
+    let spent = 0, capped = false;
+    while (!s.done && !anim.stopped) {
+      const t0 = performance.now(); s.run(25); spent += performance.now() - t0;
+      if (spent > capS * 1000) { capped = true; break; }
+      $('status').textContent = 'Searching… ' + fmtInt(s.nodes) + ' calls, ' + (spent / 1000).toFixed(1) + ' s';
+      await new Promise(r => setTimeout(r, 0));
+    }
+    const stopped = anim.stopped; anim = null;
+    let seconds = spent / 1000;
+    if (!capped && !stopped && spent < 20) {                // too fast for the browser clock: repeat and average
+      let reps = 0; const t0 = performance.now();
+      do { const q = new Search(g, clues, limit, false); q.run(1e9); reps++; } while (performance.now() - t0 < 60 && reps < 5000);
+      seconds = (performance.now() - t0) / 1000 / reps;
+    }
+    setBusy(false, false); finish(s, seconds, capped || stopped);
+  }
+  function startAnim() {
+    stopAnim(); paintClues();
+    const s = new Search(g, clues, +$('limit').value, g.N === 9);
+    anim = { search: s, stopped: false, paused: false, t0: performance.now(), acc: 0, lastDead: -1 };
+    setBusy(true, true); $('pause').textContent = 'Pause';
+    let prev = performance.now();
+    const tick = () => {
+      const now = performance.now();
+      if (!anim || anim.search !== s) return;
+      if (!anim.paused) {
+        anim.acc += (now - prev) / 1000 * speedNow();
+        let k = Math.min(Math.floor(anim.acc), 4000); anim.acc -= Math.floor(anim.acc);
+        while (k-- > 0 && !s.done) animStep(s);
+        animStatus(s);
+      }
+      prev = now;
+      if (s.done || anim.stopped) { const st = anim.stopped; anim = null; setBusy(false, false); finish(s, null, st); return; }
+      setTimeout(tick, 16);
+    };
+    setTimeout(tick, 16);
+  }
+  function animStep(s) {
+    s.step();
+    if (anim.lastDead >= 0) { cells[anim.lastDead].classList.remove('dead'); anim.lastDead = -1; }
+    const c = s.evCell >= 0 ? cells[s.evCell] : null;
+    if (s.ev === EV_FORCED) { c.value = s.evVal; c.classList.remove('guess'); c.classList.add('forced'); }
+    else if (s.ev === EV_GUESS) { c.value = s.evVal; c.classList.remove('forced'); c.classList.add('guess'); }
+    else if (s.ev === EV_UNDO) { c.value = ''; c.classList.remove('forced', 'guess'); }
+    else if (s.ev === EV_CONTRA) { c.classList.add('dead'); anim.lastDead = s.evCell; }
+  }
+  function animStatus(s) {
+    $('status').textContent = 'Animating… ' + fmtInt(s.nodes) + ' calls, ' + fmtInt(s.forced) + ' forced, ' + fmtInt(s.splits) + ' case splits, ' + fmtInt(s.contras) + ' contradictions, ' +
+      s.solutions.length + ' solution' + (s.solutions.length === 1 ? '' : 's') + ' so far';
+  }
+  function speedNow() { return Math.round(Math.pow(10, $('speed').value / 100)); }
+  $('speed').addEventListener('input', () => { $('speedv').textContent = fmtInt(speedNow()) + '/s'; });
+  function stopAnim() { if (anim) anim.stopped = true; }
+  $('run').addEventListener('click', runInstant);
+  $('animate').addEventListener('click', startAnim);
+  $('stop').addEventListener('click', stopAnim);
+  $('pause').addEventListener('click', () => { if (anim && !anim.instant) { anim.paused = !anim.paused; $('pause').textContent = anim.paused ? 'Resume' : 'Pause'; } });
+  $('stepb').addEventListener('click', () => { if (anim && !anim.instant) { anim.paused = true; $('pause').textContent = 'Resume'; if (!anim.search.done) { animStep(anim.search); animStatus(anim.search); } } });
+  $('prevsol').addEventListener('click', () => showSolution(solShown - 1));
+  $('nextsol').addEventListener('click', () => showSolution(solShown + 1));
+
+  function finish(s, seconds, cut) {
+    const nsol = s.solutions.length, gr = guardrails(g, clues);
+    if (seconds == null && !cut && s.nodes < 3e6) {         // an animated run: time the same search at full speed
+      let reps = 0; const t0 = performance.now();
+      do { const q = new Search(g, clues, s.limit, false); q.run(1e9); reps++; } while (performance.now() - t0 < 60 && reps < 5000);
+      seconds = (performance.now() - t0) / 1000 / reps;
+    }
+    let verdict;
+    if (!s.ok) verdict = 'The clues contradict each other: no valid completion.';
+    else if (cut && nsol < s.limit) verdict = 'Stopped before the search finished: ' + nsol + ' solution' + (nsol === 1 ? '' : 's') + ' found so far, uniqueness not settled.';
+    else if (nsol === 0) verdict = 'No valid completion exists.';
+    else if (nsol === 1) verdict = 'Unique: exactly one valid completion, and the search tree was exhausted.';
+    else verdict = (s.exhausted ? 'Not unique: exactly ' + nsol + ' valid completions.' : 'Not unique: at least ' + nsol + ' valid completions (stopped at the limit).');
+    if (gr.blocked && !cut) verdict += (nsol !== 1 ? '  The search agrees with the Lean guardrail.' : '');
+    $('status').textContent = verdict;
+    last = { s, seconds, cut, nsol };
+    if (nsol) { $('solnav').style.display = nsol > 1 ? 'flex' : 'none'; showSolution(0); } else { $('solnav').style.display = 'none'; paintClues(); }
+    renderCert(s);
+    const unique = nsol === 1 && s.exhausted && !cut;
+    if (g.N === 9 && unique && s.rec && s.rec.length < 3e6) {
+      $('exportwrap').style.display = 'block';
+      $('exportbox').value = 'def hard9x9Clues : List Nat :=\n  [' + Array.from(clues).join(', ') + ']\n\ndef hard9x9SolutionDigits : List Nat :=\n  [' + Array.from(s.solutions[0]).join(', ') +
+        ']\n\n-- a raw search trace nests deeply; this lifts the elaborator\'s recursion limit for the definition\nset_option maxRecDepth 1000000 in\ndef hard9x9Cert : UniqueCert :=\n  ' + leanCert(s.rec);
+    } else $('exportwrap').style.display = 'none';
+    renderTiles(last); marker = seconds != null ? { N: g.N, t: Math.max(seconds, 1e-7), cut } : null; renderChart();
+  }
+  function showSolution(k) {
+    if (!last || !last.nsol) return;
+    solShown = (k + last.nsol) % last.nsol;
+    const sol = last.s.solutions[solShown], kinds = last.s.kinds[solShown], first = last.s.solutions[0];
+    for (let i = 0; i < g.NC; i++) {
+      const c = cells[i]; c.value = sol[i]; c.classList.remove('forced', 'guess', 'dead', 'diff');
+      if (!clues[i]) c.classList.add(kinds[i] === 2 ? 'guess' : 'forced');
+      if (sol[i] !== first[i]) c.classList.add('diff');
+    }
+    $('solidx').textContent = 'solution ' + (solShown + 1) + ' of ' + last.nsol;
+  }
+
+  // ---------- panels
+  function renderCert(s) {
+    const tb = $('cert').tBodies[0]; tb.textContent = '';
+    const row = (a, b, c) => { const tr = tb.insertRow(); tr.insertCell().textContent = a; const td = tr.insertCell(); td.className = 'num'; td.textContent = b; const t3 = tr.insertCell(); t3.className = 'muted mono'; t3.textContent = c; };
+    if (!s) { row('Run a search to see the breakdown.', '', ''); return; }
+    const c = s.certCounts();
+    row('Forced single deductions', fmtInt(c.forced), '.forced');
+    row('Case splits', fmtInt(c.splits), '.caseSplit … .noMoreAlts');
+    row('Alternatives tried inside splits', fmtInt(c.alts), '.alt');
+    row('Local contradictions', fmtInt(c.contras), '.contradiction');
+    row('Solved leaves', fmtInt(c.solved), '.solved');
+    row('Tree size (constructors)', fmtInt(c.total), '');
+  }
+  function renderTiles(r) {
+    const box = $('tiles'); box.textContent = '';
+    const tile = (k, v, n) => { const d = document.createElement('div'); d.className = 'tile';
+      for (const [cls, txt] of [['k', k], ['v', v], ['n', n]]) { const e = document.createElement('div'); e.className = cls; e.textContent = txt; d.appendChild(e); } box.appendChild(d); };
+    const blanks = g.NC - guardrails(g, clues).count;
+    const boundLog = blanks * Math.log10(g.N + 1);
+    if (!r) {
+      tile('Compute time', '–', 'run a search');
+      tile('Calls made', '–', '');
+      tile('Lean bound on calls', blanks ? pow10(boundLog) : '1', '(N + 1)^k with N = ' + g.N + ', k = ' + blanks + ' blanks');
+      tile('Regime', '–', '');
+      return;
+    }
+    const s = r.s;
+    tile('Compute time', r.seconds == null ? 'not timed' : fmtTime(r.seconds), r.seconds == null ? 'use “Solve and test uniqueness” for a timing' : fmtInt(s.nodes / Math.max(r.seconds, 1e-9)) + ' calls per second, at full speed');
+    tile('Calls made', fmtInt(s.nodes), 'deepest path ' + s.maxDepth + ' cells; ' + fmtInt(s.undos) + ' cells undone');
+    tile('Lean bound on calls', blanks ? pow10(boundLog) : '1',
+      'searchNodes_le: (N + 1)^k, N = ' + g.N + ', k = ' + blanks + '. This run used 10^' + (Math.log10(Math.max(s.nodes, 1)) - boundLog).toFixed(0) + ' of it');
+    let regime, note;
+    if (!s.ok) { regime = 'No search'; note = 'the clues clash'; }
+    else if (r.cut && r.nsol < s.limit) { regime = 'Exponential wall'; note = 'stopped after ' + fmtInt(s.nodes) + ' calls and ' + s.splits + ' case splits without an answer'; }
+    else if (s.splits === 0) { regime = 'Polynomial deduction'; note = 'no guess was needed: calls = blanks + 1 = ' + fmtInt(s.nodes); }
+    else { const ratio = s.nodes / (blanks + 1);
+      regime = ratio < 10 ? 'Light branching' : 'Exponential branching';
+      note = s.splits + ' case splits; ' + (ratio < 100 ? ratio.toFixed(1) : fmtInt(ratio)) + '× the calls of a deduction-only solve'; }
+    tile('Regime', regime, note);
+  }
+
+  // ---------- chart
+  function renderChart() {
+    const W = 760, H = 380, L = 64, R = 190, T = 14, B = 44;
+    const xmin = Math.log10(3.4), xmax = Math.log10(125), ymin = -7, ymax = 2.2;
+    const X = N => L + (Math.log10(N) - xmin) / (xmax - xmin) * (W - L - R);
+    const Y = t => T + (ymax - Math.log10(t)) / (ymax - ymin) * (H - T - B);
+    const NS = 'http://www.w3.org/2000/svg';
+    const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+    const viz = $('viz'); const old = viz.querySelector('svg'); if (old) old.remove();
+    const svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Log-log chart of time against grid side for verification, deduction-forced solving and the hardest sparse puzzles tried' });
+    for (let e = -7; e <= 2; e++) {
+      const y = Y(Math.pow(10, e));
+      svg.appendChild(el('line', { x1: L, x2: W - R, y1: y, y2: y, class: 'gridl' }));
+      svg.appendChild(el('text', { x: L - 8, y: y + 4, 'text-anchor': 'end', class: 'tick' }, ['100 ns', '1 µs', '10 µs', '100 µs', '1 ms', '10 ms', '100 ms', '1 s', '10 s', '100 s'][e + 7]));
+    }
+    svg.appendChild(el('line', { x1: L, x2: W - R, y1: H - B, y2: H - B, class: 'axisl' }));
+    for (const N of BENCH.map(b => b.N)) svg.appendChild(el('text', { x: X(N), y: H - B + 18, 'text-anchor': 'middle', class: 'tick' }, N + '×' + N));
+    svg.appendChild(el('text', { x: (L + W - R) / 2, y: H - 6, 'text-anchor': 'middle' }, 'Grid side N (log scale)'));
+    for (const sr of SERIES) {
+      const pts = BENCH.map(b => [X(b.N), Y(b[sr.key]), b]);
+      svg.appendChild(el('path', { d: 'M' + pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('L'), class: 'ln', stroke: sr.color }));
+      for (const [x, y, b] of pts) {
+        const capped = sr.key === 'sparse' && b.cap;
+        if (capped) {                                       // a lower bound: hollow marker, labelled
+          svg.appendChild(el('circle', { cx: x, cy: y, r: 5, style: 'fill:var(--surface);stroke:' + sr.color + ';stroke-width:2' }));
+          svg.appendChild(el('text', { x: x, y: y - 11, 'text-anchor': 'middle', class: 'halo' }, '≥ ' + b.sparse + ' s'));
+        } else svg.appendChild(el('circle', { cx: x, cy: y, r: 5, class: 'dot', fill: sr.color }));
+      }
+      const lastP = pts[pts.length - 1];
+      svg.appendChild(el('text', { x: lastP[0] + 12, y: lastP[1] + 4 }, sr.label));
+    }
+    if (marker) {
+      const x = X(marker.N), y = Y(marker.t), d = 7;
+      svg.appendChild(el('path', { d: 'M' + x + ',' + (y - d) + 'L' + (x + d) + ',' + y + 'L' + x + ',' + (y + d) + 'L' + (x - d) + ',' + y + 'Z', fill: 'var(--ink)', stroke: 'var(--surface)', 'stroke-width': 2 }));
+      const lab = 'this run (' + marker.N + '×' + marker.N + '): ' + (marker.cut ? '≥ ' : '') + fmtTime(marker.t);
+      const lx = Math.min(Math.max(x, L + 80), W - R - 40), above = y - T > 30;
+      svg.appendChild(el('text', { x: lx, y: above ? y - 13 : y + 22, 'text-anchor': 'middle', class: 'halo', style: 'font-weight:650;fill:var(--ink)' }, lab));
+    }
+    const cross = el('line', { y1: T, y2: H - B, class: 'cross', visibility: 'hidden' }); svg.appendChild(cross);
+    const tip = $('tip');
+    const show = b => {
+      cross.setAttribute('x1', X(b.N)); cross.setAttribute('x2', X(b.N)); cross.setAttribute('visibility', 'visible');
+      tip.textContent = ''; const t = document.createElement('div'); t.className = 't'; t.textContent = b.N + '×' + b.N + ' grid'; tip.appendChild(t);
+      for (const sr of SERIES) { const r = document.createElement('div'); r.className = 'r';
+        const k = document.createElement('span'); const key = document.createElement('span'); key.className = 'key'; key.style.borderTopColor = sr.color; k.appendChild(key); k.appendChild(document.createTextNode(sr.label));
+        const v = document.createElement('b'); v.textContent = (sr.key === 'sparse' && b.cap ? '≥ ' : '') + fmtTime(b[sr.key]); r.appendChild(k); r.appendChild(v); tip.appendChild(r); }
+      const w = document.createElement('div'); w.className = 'muted'; w.style.marginTop = '4px'; w.textContent = 'Sparse case: ' + b.what; tip.appendChild(w);
+      if (marker && marker.N === b.N) { const r = document.createElement('div'); r.className = 'r'; const k = document.createElement('span'); k.textContent = '◆ This run (browser)'; const v = document.createElement('b'); v.textContent = fmtTime(marker.t); r.appendChild(k); r.appendChild(v); tip.appendChild(r); }
+      tip.style.display = 'block';
+      const box = viz.getBoundingClientRect(), px = X(b.N) / W * box.width;
+      tip.style.left = Math.min(px + 14, box.width - tip.offsetWidth - 4) + 'px'; tip.style.top = '18px';
+    };
+    const hide = () => { tip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); };
+    BENCH.forEach((b, k) => {
+      const x0 = k === 0 ? L : (X(BENCH[k - 1].N) + X(b.N)) / 2, x1 = k === BENCH.length - 1 ? W - R : (X(b.N) + X(BENCH[k + 1].N)) / 2;
+      const hit = el('rect', { x: x0, y: T, width: x1 - x0, height: H - T - B, fill: 'transparent', tabindex: 0, 'aria-label': b.N + ' by ' + b.N + ' benchmark values' });
+      hit.addEventListener('pointermove', () => show(b)); hit.addEventListener('pointerleave', hide);
+      hit.addEventListener('focus', () => show(b)); hit.addEventListener('blur', hide);
+      svg.appendChild(hit);
+    });
+    viz.appendChild(svg);
+    const lg = $('chartlegend'); lg.textContent = '';
+    for (const sr of SERIES) { const s = document.createElement('span'); const k = document.createElement('span'); k.className = 'key'; k.style.borderTopColor = sr.color; s.appendChild(k); s.appendChild(document.createTextNode(sr.label)); lg.appendChild(s); }
+    { const s = document.createElement('span'); s.textContent = '○ stopped at the time cap (a lower bound)'; lg.appendChild(s); }
+    { const s = document.createElement('span'); s.textContent = '◆ this run'; lg.appendChild(s); }
+    const tb = $('charttable'); tb.textContent = '';
+    const hr = tb.insertRow(); for (const h of ['Grid', ...SERIES.map(s => s.label), 'Sparse case']) { const th = document.createElement('th'); th.textContent = h; hr.appendChild(th); }
+    for (const b of BENCH) { const tr = tb.insertRow(); tr.insertCell().textContent = b.N + '×' + b.N;
+      for (const sr of SERIES) { const td = tr.insertCell(); td.className = 'num'; td.textContent = (sr.key === 'sparse' && b.cap ? '≥ ' : '') + fmtTime(b[sr.key]); }
+      tr.insertCell().textContent = b.what; }
+  }
+
+  // ---------- start with a project puzzle; `#preset=p11&run` or `&animate` in the address deep-links a demo
+  const hash = new URLSearchParams(location.hash.slice(1));
+  $('preset').value = PRESETS.some(p => p.id === hash.get('preset')) ? hash.get('preset') : 'p9';
+  $('preset').dispatchEvent(new Event('change'));
+  if (hash.has('run')) runInstant(); else if (hash.has('animate')) startAnim();
+})();
+</script>
+</body>
+</html>
